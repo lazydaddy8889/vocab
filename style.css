@@ -1,10 +1,10 @@
 :root {
   --bg: #f6f7fb; --fg: #1d2330; --muted: #667085; --card: #fff;
   --primary: #2f6fde; --again: #e5484d; --hard: #f0a020; --good: #30a46c;
-  --line: #e3e6ee;
+  --line: #e3e6ee; --mark: #2f6fde;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #14171f; --fg: #eceef3; --muted: #9aa3b5; --card: #1f2430; --line: #2e3442; }
+  :root { --bg: #14171f; --fg: #eceef3; --muted: #9aa3b5; --card: #1f2430; --line: #2e3442; --mark: #7aa7ff; }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--fg);
@@ -59,7 +59,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ex { margin-top: 16px; text-align: left; background: var(--bg); border-radius: 16px; padding: 12px 14px; }
 .ex-en-row { display: flex; align-items: center; gap: 10px; }
 .ex-en { flex: 1; font-size: 1.35rem; line-height: 1.4; }
-.ex-en mark { background: #fff1a8; color: inherit; border-radius: 4px; padding: 0 2px; }
+.ex-en mark { background: none; color: inherit; font-weight: 700;
+  text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 3px; text-underline-offset: 4px; }
 .ex-zh { font-size: 1.2rem; margin-top: 6px; }
 .ex-src a { color: var(--muted); }
 .grades { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }

@@ -1,5 +1,5 @@
 /* 離線快取：有網路時拿最新的檔案，沒網路時用上次存下的版本。 */
-var CACHE = 'vocab1200-v1';
+var CACHE = 'vocab1200-v2';
 var FILES = ['./', 'index.html', 'style.css', 'srs.js', 'app.js', 'words.json', 'credits.html',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
