@@ -31,6 +31,7 @@
       <div class="today-row"><span>已學過的字</span><b id="cntKnown">0</b><span class="of">/ <span id="cntAll">0</span></span></div>
     </div>
     <button id="startBtn" class="big primary">開始</button>
+    <button id="todayBtn" class="big hidden" data-go="todayList">今天學過的字</button>
     <p id="doneMsg" class="done-msg hidden">今天完成了，打卡成功！</p>
     <div class="cal">
       <div class="cal-head">
@@ -45,7 +46,10 @@
 
   <!-- 練習 -->
   <section id="study" class="view hidden">
-    <div class="progress"><span id="leftTxt"></span></div>
+    <div class="progress">
+      <button id="backBtn" class="small back-btn">‹ 上一個</button>
+      <span id="leftTxt"></span>
+    </div>
     <div class="card" id="card">
       <div class="tag" id="cardTag"></div>
       <div class="emoji" id="cardEmoji"></div>
@@ -72,6 +76,11 @@
       <button class="big g-hard" data-q="hard">有點會</button>
       <button class="big g-good" data-q="good">會了</button>
     </div>
+    <div class="browse-nav hidden" id="browseNav">
+      <button id="browsePrev" class="big">‹ 上一個字</button>
+      <button id="browseNext" class="big">下一個字 ›</button>
+      <button id="browseList" class="big primary wide">回列表</button>
+    </div>
   </section>
 
   <!-- 完成 -->
@@ -80,6 +89,16 @@
     <h2>今天完成了！</h2>
     <p id="finishTxt"></p>
     <button class="big primary" data-go="home">回首頁</button>
+    <button class="big" data-go="todayList">今天學過的字</button>
+    <button id="finishBack" class="big">‹ 回上一個字（改評分）</button>
+  </section>
+
+  <!-- 今天學過的字 -->
+  <section id="todayList" class="view hidden">
+    <h2>今天學過的字</h2>
+    <p class="hint">點一個字可以再看一次，不會影響複習排程。</p>
+    <div id="todayItems" class="today-items"></div>
+    <button class="big" data-go="home">回首頁</button>
   </section>
 
   <!-- 設定 -->

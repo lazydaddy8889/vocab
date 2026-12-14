@@ -7,6 +7,9 @@
   var current = null;      // 目前卡片的 id
   var revealed = false;
   var calMonth = null;     // 日曆顯示的月份（該月 1 日的日期字串）
+  var browseIds = [];      // 「今天學過的字」瀏覽中的清單
+  var browseIdx = -1;      // 瀏覽到第幾個；-1 表示在練習中，不是瀏覽
+  var Q_LABEL = { 1: '不會', 3: '有點會', 4: '會了' };
 
   function $(id) { return document.getElementById(id); }
   function today() { return SRS.todayKey(); }
@@ -52,10 +55,12 @@
 
   // ---- 畫面切換 ----
   function show(view) {
-    ['home', 'study', 'finished', 'settings'].forEach(function (v) {
+    ['home', 'study', 'finished', 'settings', 'todayList'].forEach(function (v) {
       $(v).classList.toggle('hidden', v !== view);
     });
+    if (view !== 'study') browseIdx = -1;
     if (view === 'home') renderHome();
+    if (view === 'todayList') renderTodayList();
     if (view === 'settings') renderSettings();
     window.scrollTo(0, 0);
   }
@@ -77,6 +82,7 @@
     $('doneMsg').classList.toggle('hidden', !done);
     $('startBtn').textContent = r.total === 0 ? '今天沒有要練的字' : (r.again > 0 || (log && (log.reviewed || log.learned)) ? '繼續' : '開始');
     $('startBtn').disabled = r.total === 0;
+    $('todayBtn').classList.toggle('hidden', SRS.gradedToday(state, d).length === 0);
     renderCal();
   }
 
@@ -127,6 +133,9 @@
     while (t.queue.length && !BY_ID[t.queue[0]]) t.queue.shift();
     if (!t.queue.length) { finish(); return; }
     current = t.queue[0];
+    browseIdx = -1;
+    setBrowseMode(false);
+    $('backBtn').disabled = !SRS.canUndo(state, today());
     var w = BY_ID[current];
     var fresh = SRS.isNew(state, current);
     var again = !!t.graded[current];
@@ -189,8 +198,71 @@
     $('grades').classList.toggle('hidden', !v);
   }
 
+  function setBrowseMode(on) {
+    $('backBtn').classList.toggle('hidden', on);
+    $('browseNav').classList.toggle('hidden', !on);
+  }
+
+  // 上一個：取消上一次評分，回到那張卡重新評分
+  function onBack() {
+    var id = SRS.undo(state, today());
+    if (!id) return;
+    save();
+    show('study');
+    nextCard();
+    setRevealed(true);
+  }
+
+  // ---- 今天學過的字（只看，不影響排程）----
+  function renderTodayList() {
+    var box = $('todayItems');
+    box.innerHTML = '';
+    var items = SRS.gradedToday(state, today()).filter(function (x) { return BY_ID[x.id]; });
+    browseIds = items.map(function (x) { return x.id; });
+    if (!items.length) {
+      var p = document.createElement('p'); p.className = 'hint'; p.textContent = '今天還沒有學過的字。';
+      box.appendChild(p); return;
+    }
+    items.forEach(function (x, i) {
+      var w = BY_ID[x.id];
+      var b = document.createElement('button');
+      b.className = 'today-item';
+      [['ti-emoji', w.emoji || ''], ['ti-word', w.word], ['ti-zh', w.zh || ''], ['ti-q q' + x.q, Q_LABEL[x.q] || '']]
+        .forEach(function (p) { var e = document.createElement('span'); e.className = p[0]; e.textContent = p[1]; b.appendChild(e); });
+      b.addEventListener('click', function () { openBrowse(i); });
+      box.appendChild(b);
+    });
+  }
+  function openBrowse(i) {
+    show('study');
+    browseIdx = i;
+    renderBrowse();
+  }
+  function renderBrowse() {
+    current = browseIds[browseIdx];
+    var w = BY_ID[current];
+    setBrowseMode(true);
+    $('leftTxt').textContent = '第 ' + (browseIdx + 1) + ' / ' + browseIds.length + ' 個';
+    $('cardTag').className = 'tag';
+    $('cardTag').textContent = '今天學過';
+    $('cardEmoji').textContent = w.emoji || '';
+    $('cardWord').textContent = w.word;
+    fillBack(w);
+    setRevealed(true);
+    $('grades').classList.add('hidden');
+    $('browsePrev').disabled = browseIdx === 0;
+    $('browseNext').disabled = browseIdx === browseIds.length - 1;
+    if (state.settings.autoSpeak) speak(w.say || w.word);
+  }
+  function moveBrowse(n) {
+    var i = browseIdx + n;
+    if (i < 0 || i >= browseIds.length) return;
+    browseIdx = i;
+    renderBrowse();
+  }
+
   function onGrade(key) {
-    if (!current || !revealed) return;
+    if (!current || !revealed || browseIdx !== -1) return;
     SRS.grade(state, current, SRS.GRADE[key], today());
     save();
     nextCard();
@@ -199,6 +271,7 @@
   function finish() {
     current = null;
     var l = state.log[today()] || { reviewed: 0, learned: 0 };
+    $('finishBack').disabled = !SRS.canUndo(state, today());
     $('finishTxt').textContent = '今天複習了 ' + l.reviewed + ' 個字，學了 ' + l.learned + ' 個新字。連續 ' + SRS.streak(state, today()) + ' 天！';
     show('finished');
   }
@@ -266,6 +339,11 @@
       });
     });
     $('startBtn').addEventListener('click', startStudy);
+    $('backBtn').addEventListener('click', onBack);
+    $('finishBack').addEventListener('click', onBack);
+    $('browsePrev').addEventListener('click', function () { moveBrowse(-1); });
+    $('browseNext').addEventListener('click', function () { moveBrowse(1); });
+    $('browseList').addEventListener('click', function () { show('todayList'); });
     $('revealBtn').addEventListener('click', function () {
       setRevealed(true);
     });

@@ -98,7 +98,8 @@
         queue: due.slice(),
         reviewIds: due.slice(),
         newIds: [],
-        graded: {}
+        graded: {},
+        history: []
       };
     }
     syncNew(state, wordIds);
@@ -143,6 +144,16 @@
     if (!t || t.date !== date) throw new Error('today not built');
     var pos = t.queue.indexOf(id);
     if (pos === -1) throw new Error('card not in queue: ' + id);
+    // 先記下評分前的樣子，按「上一個」時可以完全還原
+    if (!t.history) t.history = [];
+    t.history.push({
+      id: id,
+      queue: t.queue.slice(),
+      card: state.cards[id] ? JSON.parse(JSON.stringify(state.cards[id])) : null,
+      graded: Object.prototype.hasOwnProperty.call(t.graded, id) ? t.graded[id] : null,
+      log: state.log[date] ? JSON.parse(JSON.stringify(state.log[date])) : null
+    });
+    if (t.history.length > 200) t.history.shift();
     t.queue.splice(pos, 1);
 
     var log = state.log[date] || (state.log[date] = { reviewed: 0, learned: 0, done: false });
@@ -155,6 +166,31 @@
     if (q < 4) t.queue.push(id); // 當天再出現，直到「會了」
     if (t.queue.length === 0) log.done = true;
     return state.cards[id];
+  }
+
+  // 取消上一次評分，回到評分前的樣子（排程、今天的佇列、打卡紀錄都還原）。
+  // 回傳那張卡的 id；沒有可以取消的就回傳 null。
+  function undo(state, date) {
+    var t = state.today;
+    if (!t || t.date !== date || !t.history || !t.history.length) return null;
+    var h = t.history.pop();
+    t.queue = h.queue.slice();
+    if (h.card) state.cards[h.id] = h.card; else delete state.cards[h.id];
+    if (h.graded === null) delete t.graded[h.id]; else t.graded[h.id] = h.graded;
+    if (h.log) state.log[date] = h.log; else delete state.log[date];
+    return h.id;
+  }
+
+  function canUndo(state, date) {
+    var t = state.today;
+    return !!(t && t.date === date && t.history && t.history.length);
+  }
+
+  // 今天評過分的字（照第一次評分的順序），以及第一次的評分。
+  function gradedToday(state, date) {
+    var t = state.today;
+    if (!t || t.date !== date) return [];
+    return Object.keys(t.graded).map(function (id) { return { id: id, q: t.graded[id] }; });
   }
 
   function remaining(state) {
@@ -223,7 +259,8 @@
       out.today = {
         date: s.today.date, queue: s.today.queue.slice(),
         reviewIds: (s.today.reviewIds || []).slice(), newIds: (s.today.newIds || []).slice(),
-        graded: Object.assign({}, s.today.graded || {})
+        graded: Object.assign({}, s.today.graded || {}),
+        history: []
       };
     }
     out.settings.newPerDay = clampNew(out.settings.newPerDay);
@@ -235,6 +272,7 @@
     dateKey: dateKey, addDays: addDays, todayKey: todayKey,
     newCard: newCard, sm2: sm2, defaultState: defaultState, clampNew: clampNew,
     ensureToday: ensureToday, syncNew: syncNew, isNew: isNew, grade: grade,
+    undo: undo, canUndo: canUndo, gradedToday: gradedToday,
     remaining: remaining, streak: streak,
     exportState: exportState, importState: importState
   };
