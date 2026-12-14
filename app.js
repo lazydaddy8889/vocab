@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var STORE_KEY = 'vocab1200.state.v1';
+  var APP_VERSION = 'v4（2026-12-14）';
   var WORDS = [], BY_ID = {}, IDS = [], META = {};
   var state = null;
   var current = null;      // 目前卡片的 id
@@ -283,6 +284,7 @@
     $('setAuto').checked = !!state.settings.autoSpeak;
     $('rateVal').textContent = Number(state.settings.rate).toFixed(2);
     $('aboutTxt').textContent = META.summary || '';
+    $('verTxt').textContent = APP_VERSION;
   }
   function changeNew(delta) {
     state.settings.newPerDay = SRS.clampNew(state.settings.newPerDay + delta);
@@ -330,6 +332,23 @@
     reader.readAsText(file);
   }
 
+  // ---- 更新 ----
+  // 向網站要最新的 sw.js，裝好後重新載入；學習進度存在這台裝置上，不受影響。
+  function checkUpdate() {
+    $('updateMsg').textContent = '檢查中…';
+    var done = function () { location.reload(); };
+    if (!('serviceWorker' in navigator)) { done(); return; }
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) { done(); return; }
+      return reg.update().then(function () {
+        var nw = reg.installing || reg.waiting;
+        if (!nw) { done(); return; }
+        nw.addEventListener('statechange', function () { if (nw.state === 'activated') done(); });
+        setTimeout(done, 8000);
+      });
+    }).catch(done);
+  }
+
   // ---- 綁定 ----
   function bind() {
     document.querySelectorAll('[data-go]').forEach(function (b) {
@@ -361,6 +380,7 @@
     $('setAuto').addEventListener('change', function (e) { state.settings.autoSpeak = e.target.checked; save(); });
     $('setName').addEventListener('change', function (e) { state.settings.name = e.target.value.trim(); save(); });
     $('exportBtn').addEventListener('click', exportProgress);
+    $('updateBtn').addEventListener('click', checkUpdate);
     $('importFile').addEventListener('change', function (e) {
       if (e.target.files[0]) importProgress(e.target.files[0]);
       e.target.value = '';
@@ -386,7 +406,10 @@
     }).catch(function (e) {
       document.querySelector('main').innerHTML = '<p style="padding:24px;font-size:1.2rem">讀不到字表（' + esc(e.message) + '），請連上網路後重新開啟。</p>';
     });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    if ('serviceWorker' in navigator) {
+      // updateViaCache: 'none'：檢查新版時不用瀏覽器暫存的舊 sw.js
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});
+    }
   }
   init();
 })();
