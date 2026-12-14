@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="單字打卡">
+<meta name="theme-color" content="#2f6fde">
+<title>單字打卡</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="nav" data-go="home" aria-label="回首頁">🏠</button>
+  <h1 id="title">單字打卡</h1>
+  <button class="nav" data-go="settings" aria-label="設定">⚙️</button>
+</header>
+
+<main>
+  <!-- 首頁 -->
+  <section id="home" class="view">
+    <div class="streak"><span id="streakNum">0</span><small>連續天數</small></div>
+    <div class="today-box">
+      <div class="today-row"><span>今天要複習</span><b id="cntReview">0</b></div>
+      <div class="today-row"><span>今天的新字</span><b id="cntNew">0</b></div>
+      <div class="today-row"><span>已學過的字</span><b id="cntKnown">0</b><span class="of">/ <span id="cntAll">0</span></span></div>
+    </div>
+    <button id="startBtn" class="big primary">開始</button>
+    <p id="doneMsg" class="done-msg hidden">今天完成了，打卡成功！</p>
+    <div class="cal">
+      <div class="cal-head">
+        <button id="calPrev" class="small">‹</button>
+        <span id="calTitle"></span>
+        <button id="calNext" class="small">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="cal-legend"><span class="dot done"></span>完成　<span class="dot part"></span>有練習但沒做完</p>
+    </div>
+  </section>
+
+  <!-- 練習 -->
+  <section id="study" class="view hidden">
+    <div class="progress"><span id="leftTxt"></span></div>
+    <div class="card" id="card">
+      <div class="tag" id="cardTag"></div>
+      <div class="emoji" id="cardEmoji"></div>
+      <div class="word-row">
+        <span class="word" id="cardWord"></span>
+        <button class="speak" id="speakWord" aria-label="念單字">🔊</button>
+      </div>
+      <div class="back" id="cardBack">
+        <div class="zh" id="cardZh"></div>
+        <div class="zh-note" id="cardZhNote"></div>
+        <div class="ex">
+          <div class="ex-en-row">
+            <span class="ex-en" id="exEn"></span>
+            <button class="speak small-speak" id="speakEx" aria-label="念例句">🔊</button>
+          </div>
+          <div class="ex-zh" id="exZh"></div>
+          <div class="ex-src" id="exSrc"></div>
+        </div>
+      </div>
+    </div>
+    <button id="revealBtn" class="big primary">看答案</button>
+    <div class="grades hidden" id="grades">
+      <button class="big g-again" data-q="again">不會</button>
+      <button class="big g-hard" data-q="hard">有點會</button>
+      <button class="big g-good" data-q="good">會了</button>
+    </div>
+  </section>
+
+  <!-- 完成 -->
+  <section id="finished" class="view hidden">
+    <div class="finish-emoji">🎉</div>
+    <h2>今天完成了！</h2>
+    <p id="finishTxt"></p>
+    <button class="big primary" data-go="home">回首頁</button>
+  </section>
+
+  <!-- 設定 -->
+  <section id="settings" class="view hidden">
+    <h2>設定</h2>
+    <label class="field">名字（備份檔名會用到）
+      <input id="setName" type="text" maxlength="20" placeholder="例如：爸爸、小寶">
+    </label>
+    <div class="field">每天新字數
+      <div class="stepper">
+        <button id="newMinus" class="small">－</button>
+        <b id="newPerDay">5</b>
+        <button id="newPlus" class="small">＋</button>
+      </div>
+      <small>改了之後今天就會照新的字數補上或減少新字。</small>
+    </div>
+    <label class="field check"><input id="setAuto" type="checkbox"> 出現新卡片時自動念出單字</label>
+    <div class="field">念的速度
+      <div class="stepper">
+        <button id="rateMinus" class="small">慢</button>
+        <b id="rateVal">0.85</b>
+        <button id="ratePlus" class="small">快</button>
+      </div>
+    </div>
+    <h3>備份</h3>
+    <p class="hint">進度只存在這台裝置上。建議每週匯出一次，存到「檔案」或傳給自己。</p>
+    <button id="exportBtn" class="big">匯出進度</button>
+    <label class="big file-btn">匯入進度<input id="importFile" type="file" accept=".json,application/json"></label>
+    <p id="backupMsg" class="hint"></p>
+    <h3>資料來源</h3>
+    <p class="hint" id="aboutTxt"></p>
+    <p class="hint"><a href="credits.html">字表、例句出處與授權說明</a></p>
+  </section>
+</main>
+
+<script src="srs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
